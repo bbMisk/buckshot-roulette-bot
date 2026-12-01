@@ -260,37 +260,20 @@ func _chores(tree: SceneTree, im, bs: Array) -> bool:
 			return true
 	return false
 
-# After "double no" the game still needs the briefcase opened (BriefcaseMachine.gd: two latches,
-# then the lid -> EndingManager.BeginEnding -> FinalScore saves the cash) and a key press on the
-# ending screen (EndingManager._unhandled_input -> ExitGame -> menu). Leaderboard upload stays off:
-# using_steam is only restored once the scene leaves main.tscn.
-func _finish_cashout(tree: SceneTree, now: int) -> void:
+# After "double no" the briefcase is left for the player to open (two latches + lid ->
+# EndingManager.BeginEnding -> FinalScore saves the cash). The bot only watches: once FinalScore has
+# run (cash_gl set; it checks using_steam for the leaderboard upload in that same frame, no await),
+# Steam goes back on so the achievements (~4 s later: ach6 doubled, ach7 cash-out over 1M) unlock
+# while the leaderboard upload stays skipped (AchievementManager.gd gates on using_steam).
+func _finish_cashout(tree: SceneTree, _now: int) -> void:
 	var cs := tree.current_scene
 	if cs == null or cs.scene_file_path != MAIN_SCENE:
 		_cashing = false
 		return
-	# Steam back on right after the score is final: EndingManager.FinalScore sets cash_gl and checks
-	# using_steam for the leaderboard upload in the same frame (no await), so the upload stays
-	# blocked, while the achievements (BeginEnding, ~4 s later: ach6 doubled, ach7 cash-out over 1M)
-	# need using_steam on (AchievementManager.gd).
-	var ending = _find_with(cs, ["waitingForInput", "label_array"])
-	if _steam_off and ending != null and int(ending.get("cash_gl")) > 0:
-		_restore_steam()
-		_act("score final: steam back on for achievements (no leaderboard upload)")
-	var im = _node(tree, "im", ["itemInteraction", "fs_dec"])
-	if im == null: return
-	var bs := []
-	_branches(cs, bs)
-	for alias in ["latch left", "latch right", "briefcase lid"]:
-		for b in bs:
-			if b.get("interactionAlias") == alias and b.get("interactionAllowed"):
-				_interact(im, alias)
-				_last_act = now + 800
-				return
-	if ending != null and ending.get("waitingForInput"):
-		ending.set("waitingForInput", false)
-		_act("ending: continue")
-		ending.call("ExitGame")
+	var ending = _node(tree, "ending", ["waitingForInput", "label_array"])
+	if ending != null and int(ending.get("cash_gl")) > 0:
+		if _steam_off:
+			_restore_steam()
 		_cashing = false
 		var rm = _rm(tree)
 		_say({"ev": "cashout_saved", "score": int(rm.get("double_or_nothing_score")) if rm != null else 0})

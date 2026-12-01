@@ -10,7 +10,8 @@ An exact solver and autoplay bot for **Buckshot Roulette's Double or Nothing** m
   the other clicks through the game's own buttons, only when the game shows the player's controls.
 - **HUD overlay.** Best move + win chance, AUTO toggle, stop target (cashes out when reached), the name it signs the waiver
   with, current score and expected time to the target.
-- **Leaderboard-safe.** When it cashes out it skips the Steam leaderboard upload. Achievements still unlock.
+- **Leaderboard-safe.** When it reaches the stop target it answers "No" (cash out) and leaves the briefcase for you to
+  open. The Steam leaderboard upload is skipped; achievements still unlock when you open it.
 
 > Single-player use only. Please don't upload bot runs to the leaderboard.
 
