@@ -1,0 +1,16 @@
+[package]
+name = "bsc_rs"
+version = "0.4.0"
+edition = "2021"
+
+[lib]
+name = "bsc_rs"
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+serde_json = { version = "1", features = ["float_roundtrip"] }
+pyo3 = { version = "0.26", features = ["extension-module", "abi3-py313"], optional = true }
