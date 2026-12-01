@@ -253,18 +253,29 @@ fn relaunch_game(logs_dir: &Path, last_relaunch: &mut f64, why: &str) -> bool {
     true
 }
 
-/// Run the overnight supervisor loop until cashed out at the stop target.
+/// Written when the user quits (HUD X button or `buckshot stop`): the supervisor exits instead of
+/// relaunching the overlay. A fresh `buckshot` or `buckshot supervise` start clears it.
+pub fn stop_marker(base_dir: &Path) -> PathBuf {
+    base_dir.join("logs").join("stopped")
+}
+
+/// Run the overnight supervisor loop until cashed out at the stop target or the user quits.
 pub fn run_supervise(base_dir: PathBuf, table_path: Option<PathBuf>) {
     let logs_dir = base_dir.join("logs");
     let start_ts = now_unix_secs();
     let mut last_relaunch = 0.0f64;
 
+    let _ = std::fs::remove_file(stop_marker(&base_dir));
     say(
         &logs_dir,
         &format!("supervisor started for {}", base_dir.display()),
     );
 
     loop {
+        if stop_marker(&base_dir).exists() {
+            say(&logs_dir, "quit by the user (X / buckshot stop) - stopping supervisor");
+            break;
+        }
         let scan = scan_logs(&logs_dir, start_ts);
         if scan.cashed {
             say(&logs_dir, "CASHED OUT at the target - stopping supervisor");

@@ -90,6 +90,7 @@ fn load_picker(
 }
 
 fn stop_overlay(base_dir: &Path) {
+    let _ = fs::write(supervise::stop_marker(base_dir), b"quit via buckshot stop\n");
     let pid_path = base_dir.join("logs").join("hud.pid");
     if let Some(pid) = supervise::read_pid(&pid_path) {
         if supervise::pid_alive(pid) {
@@ -290,6 +291,7 @@ fn main() {
             let _ = fs::create_dir_all(&log_dir);
             let pid_file = log_dir.join("hud.pid");
             let _ = fs::write(&pid_file, process::id().to_string());
+            let _ = fs::remove_file(supervise::stop_marker(&base_dir)); // a fresh start clears a previous quit
 
             let (ui_tx, ui_rx) = mpsc::channel();
             let btx = ui_tx.clone();

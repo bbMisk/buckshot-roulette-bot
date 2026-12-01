@@ -32,7 +32,7 @@ target/release/buckshot --dir ./run            # HUD + bot; logs, run_state.json
 target/release/buckshot supervise --dir ./run  # optional: keeps it running, relaunches the game if it stalls
 target/release/buckshot stop --dir ./run
 ```
-Click **AUTO** to let it play. Left/right-click **STOP** to raise/lower the cash-out target, **NAME** to set the
+Click **AUTO** to let it play, **X** to quit everything (the supervisor stops too). Left/right-click **STOP** to raise/lower the cash-out target, **NAME** to set the
 waiver name (A-Z, up to 6). Scripts can drive it with `./run/control.json`, e.g. `{"auto": true, "target": 1000000}`.
 
 ## Layout

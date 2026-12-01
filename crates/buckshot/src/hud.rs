@@ -691,6 +691,10 @@ mod macos {
         fn quit_app(&self) {
             {
                 let st = self.ivars().state.borrow();
+                // X quits everything: tell the supervisor not to relaunch the overlay.
+                if let Some(dir) = st.pid_file.as_ref().and_then(|p| p.parent()) {
+                    let _ = std::fs::write(dir.join("stopped"), b"quit via X\n");
+                }
                 st.cleanup_pid();
             }
             let mtm = MainThreadMarker::new().expect("main thread");
